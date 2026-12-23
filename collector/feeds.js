@@ -396,7 +396,7 @@ async function collectFeeds(env, hint = {}) {
 async function probeAT(doms, env = process.env, log = console.log) {
   const key = (env.ACCESSTRADE_KEY || '').trim(); if (!key) { log('Thieu ACCESSTRADE_KEY'); return {}; }
   const sleep = ms => new Promise(r => setTimeout(r, ms)), out = {};
-  try { const cj = await atJSON('https://api.accesstrade.vn/v1/campaigns?approval=successful&limit=100', key); const L = (cj && (cj.data || cj)) || [];
+  try { const cj = await atJSON('https://api.accesstrade.vn/v1/campaigns?approval=successful&limit=100', key); const L0 = cj && (cj.data || cj.campaigns || cj), L = Array.isArray(L0) ? L0 : (L0 && typeof L0 === 'object' ? Object.values(L0).filter(x => x && typeof x === 'object') : []);
     log(`Chien dich AccessTrade da duoc duyet: ${L.length}` + (L.length ? ' - ' + L.map(c => String(c.merchant || c.name || '').slice(0, 30)).filter(Boolean).join(', ') : '')); }
   catch (e) { log('Khong doc duoc danh sach chien dich: ' + String(e.message || e).slice(0, 80)); }
   for (const d of doms) { const o = out[d] = {};
