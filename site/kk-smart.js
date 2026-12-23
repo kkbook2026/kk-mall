@@ -91,7 +91,7 @@ async function loadRuler(sku, id) {
   const at = sh.at ? new Date(sh.at).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
   el.innerHTML = `<div class="mkth">${head}</div>${svg}${why}
     <div class="mktl">${Object.values(MKT_TIER).map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}<span><i style="background:#fff;border:2px solid #94A3B8"></i>Giá đọc hơn 3 ngày</span><span><i style="background:#E11D48"></i>KK-MALL</span></div>
-    <div class="mktn">Đối chiếu ${n} người bán cùng mã model, giao toàn quốc, lúc ${at}. Giá tới tay đã gồm phí giao ước tính; tên người bán được ẩn. <span class="mkts" id="${id}-s">🔒 Đang kiểm tra niêm phong…</span> · <a href="/api/mkt/${String(sku).slice(-2)}.json" target="_blank" rel="noopener">Dữ liệu gốc</a></div>`;
+    <div class="mktn">Đối chiếu ${n} người bán cùng mã model đang bán online, lúc ${at}. Giá tới tay đã gồm phí giao ước tính; tên người bán được ẩn. <span class="mkts" id="${id}-s">🔒 Đang kiểm tra niêm phong…</span> · <a href="/api/mkt/${String(sku).slice(-2)}.json" target="_blank" rel="noopener">Dữ liệu gốc</a></div>`;
   el.hidden = false;
   try { const h = await sha256hex('MKT|' + sku + '|' + sh.at + '|' + r.k + '|' + r.p.map(x => x.join(':')).join(','));
     const s = document.getElementById(id + '-s'); if (s) s.innerHTML = h === r.h ? `🔒 Niêm phong SHA-256 khớp <code title="${h}">${h.slice(0, 12)}…</code>` : '⚠️ Niêm phong không khớp - vui lòng báo KK-MALL'; } catch { }

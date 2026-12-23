@@ -102,4 +102,11 @@ module.exports = {
   nagakawa: { name: 'Nagakawa (chính hãng)', color: '#455a64', base: 'https://nagakawa.com.vn', mode: 'map', delay: 2500, reach: 'check', hold: 1 },
   bephoangcuong: { name: 'Bếp Hoàng Cương', color: '#455a64', base: 'https://bephoangcuong.com', mode: 'map', delay: 2500, reach: 'check', hold: 1 },
   mykingdom: { name: 'My Kingdom', color: '#455a64', base: 'https://www.mykingdom.com.vn', mode: 'map', delay: 2500, reach: 'check', hold: 1 },
+  sonystore: { name: 'Sony Store Việt Nam (chính hãng)', color: '#455a64', base: 'https://store.sony.com.vn', mode: 'map', delay: 2500, reach: 'check', hold: 1 },
+  mac24h: { name: 'Mac24h', color: '#455a64', base: 'https://mac24h.vn', mode: 'map', delay: 2500, reach: 'check', hold: 1 },
+  viettablet: { name: 'Viettablet', color: '#455a64', base: 'https://www.viettablet.com', mode: 'map', delay: 2500, reach: 'check', hold: 1 },
+  bibomart: { name: 'Bibo Mart', color: '#455a64', base: 'https://bibomart.com.vn', mode: 'map', delay: 2500, reach: 'check', hold: 1 },
+  kidsplazaweb: { name: 'Kids Plaza', color: '#455a64', base: 'https://www.kidsplaza.vn', mode: 'map', delay: 2500, reach: 'check', hold: 1 },
+  // Khong dua vao: chiaki (dat do ky thuat nhung la SAN TMDT nhieu gian hang - nguyen tac khong lay du lieu san), hoanghaphone (trung nguon 'hoangha' da co trong retail.js),
+  // cellphonesweb (trang SP khong co gia trong du lieu chuan), cac website robots/sitemap tu choi hoac khong co gia.
 };

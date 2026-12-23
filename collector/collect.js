@@ -247,10 +247,20 @@ const hash32 = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt
       pushM(fzBySku, sku, { o: { src: r.src, price: r.price, stock: 1, url: r.url, image: r.image, name: r.name, stale: r.stale, shop: r.shop || '', sd: r.sold || 0, ah: r.ageH }, sc: m.score }); }
     /* (5b) Offer SAN THEO MA MODEL (hunt.js, da gan san cho SKU): chi nhan khi bo ghep xep vao muc TRUNG MA (>= 0,90) voi chinh san pham do.
      *      Pham vi giao hang: nguon giao toan quoc moi duoc dung dinh gia; nguon theo vung / chua xac minh -> chi liet ke cho quan tri duyet tay (reg). */
-    { const by = {};
+    { const by = {}, cand = [], hs = {}, HOLD_N = parseInt(process.env.HOLD_AUTO_MIN || '15', 10), HOLD_OK = parseFloat(process.env.HOLD_AUTO_OK || '0.85'), SITES_ = HUNT.sitesOf(process.env);
       for (const r of HROWS) { const sku = fullBySku.has(r.sku) ? r.sku : ((fidx.merged[r.sku] || {}).to || ''), p = fullBySku.get(sku); if (!p) continue;
-        const m = IDX.find(r.name, p.grp, 0.9).find(m => m.id === sku); if (!m) continue;
-        const reg = HUNT.reachNote(r.reach, r.region, LANDEDM.isBulky(p.grp, p.name));
+        const m = IDX.find(r.name, p.grp, 0.9).find(m => m.id === sku); if (!m) continue; cand.push([r, sku, p, m]);
+        /* TU KIEM DINH nguon moi (hold): so gia trung ma voi gia nguon dang dung cua chinh SP (ky truoc) - lech trong bien 0,6..1,6 lan la "khop" */
+        if (r.reach === 'hold' && r.stock && r.price > 0) { const ref = PRICING.ok && p.in_stock && p.kk_price > 0 ? PRICING.toCost(p.kk_price) : 0;
+          if (ref > 0) { const st = hs[r.src] = hs[r.src] || { n: 0, ok: 0 }; st.n++; const k = r.price / ref; if (k >= 0.6 && k <= 1.6) st.ok++; } } }
+      /* Dat: >= HOLD_AUTO_MIN SP trung ma co gia doi chung va >= HOLD_AUTO_OK (85%) nam trong bien -> nguon "tot nghiep" tu dong ngay chu ky nay,
+       * dung pham vi giao hang da khai (vn / check...). Khong dat -> van chi liet ke cho quan tri. Tinh lai moi chu ky (chat luong tut -> tu quay ve hold). */
+      const grad = new Set(Object.entries(hs).filter(([, st]) => st.n >= HOLD_N && st.ok / st.n >= HOLD_OK).map(([k]) => k));
+      const reachOf = r => r.reach === 'hold' && grad.has(r.src) ? ((SITES_[r.src] || {}).reach || 'check') : r.reach;
+      HSTAT.hold = Object.fromEntries(Object.entries(hs).map(([k, st]) => [k, [st.n, st.ok, grad.has(k) ? 1 : 0]]));
+      console.log(`Tu kiem dinh nguon moi: ${grad.size}/${Object.keys(hs).length} nguon dat (>= ${HOLD_N} SP trung ma co gia doi chung, >= ${Math.round(HOLD_OK * 100)}% gia trong bien 0,6-1,6 lan)`);
+      for (const [r, sku, p, m] of cand) {
+        const reg = HUNT.reachNote(reachOf(r), r.region, LANDEDM.isBulky(p.grp, p.name));
         pushM(fzBySku, sku, { o: { src: r.src, price: r.price, stock: r.stock, url: r.url, image: r.image, name: r.name, stale: r.stale, hunt: 1, reg, ah: r.ageH }, sc: m.score });
         HSTAT.map++; if (reg) HSTAT.reg++; (by[r.src] = by[r.src] || []).push(r.ageH || 0); }
       const per = feed.stat.per = feed.stat.per || {}, SS = HUNT.siteStat(process.env);
@@ -503,7 +513,11 @@ const hash32 = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt
       MKT.n[c] = (MKT.n[c] || 0) + 1; MKT.src[Math.min(srcs.size, 4)] = (MKT.src[Math.min(srcs.size, 4)] || 0) + 1;
       if ((c === 'struct' || c === 'single') && mMin) MKT.gap.push((kk - mMin) / mMin);
       if (save > 0) MKT.save.push(save);
-      if (inStock && !d.hold && fidx.origin[p.sku] && M.length >= 2) { const r = QUALITY.rulerOf(M, kk, { sellerOf: MATCH.sellerOf, brand: p.brand || d.brand || '', srcAgeD: SRC_AGE_D });
+      /* Thuoc do gia thi truong: CHI diem gia da kiem chung - offer qua bo loc tin cay (flt.valid) + offer trung ma cua nguon chi con thieu xac minh
+       * pham vi giao hang. KHONG dua: nguon dang kiem dinh, chi giao theo vung, ghep cheo re bat thuong, bi bo loc lich su giu, gia dai ly doi tac. */
+      const ok1 = o => o.in_stock && o.price > 0 && o.url && codeOk(o) && !bad(o) && !o.pt;
+      const RV = flt.valid.filter(ok1).concat(lowOffers.filter(o => o.pend && ok1(o) && /chưa xác minh phạm vi giao hàng/.test(o.x || '')));
+      if (inStock && !d.hold && fidx.origin[p.sku] && RV.length >= 2) { const r = QUALITY.rulerOf(RV, kk, { sellerOf: MATCH.sellerOf, brand: p.brand || d.brand || '', srcAgeD: SRC_AGE_D });
         if (r) { RST.n++; if (r.k < r.med) RST.below++; if (r.k <= r.min) RST.min++; if (QUALITY.rulerShow(r, RULER_MODE)) RULERS.push({ sku: p.sku, r }); } } }
     { const pv = QUALITY.publicOf(SEL, mkt), okv = pv && inStock && !d.hold && fidx.origin[p.sku] && SEL.best && codeOk(SEL.best);
       if (okv) { d.vq = pv; VQS.ok++; VQS.tier[pv.t]++; if (pv.lt) VQS.lt++; } else { delete d.vq; if (inStock && fidx.origin[p.sku]) VQS.low++; } }
