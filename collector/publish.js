@@ -110,7 +110,8 @@ function publish({ API, pub: pubIn, meta, now, seq, mk, recent, chain, keep, log
     algo: { entry: 'sha256(seq|sku|kk_price|in_stock|at|prev_hash)', leaf: 'sha256(LEAF|sku|last_entry_hash)', node: 'sha256(left+right), nút lẻ nhân đôi', head: 'sha256(HEAD|seq|merkle_root|at)', chunk: mk.c || 256 },
     note: 'Mỗi sản phẩm có chuỗi băm riêng; đầu chuỗi của toàn bộ sản phẩm được gộp thành Merkle root. Tự kiểm chứng: products/<SKU>.json (ledger) -> lá; merkle/<i>.json (các lá của khối chứa SKU, xếp theo SKU) -> nút khối; merkle/top.json (nút của mọi khối) -> root; đối chiếu root với ledger-roots.json.' });
   let roots = []; try { roots = rj('ledger-roots.json'); } catch { }
-  if (!roots.length || roots[roots.length - 1].root !== mk.root) roots.push({ seq, root: mk.root, head: headHash, n: mk.n, at: now });
+  const mr = meta.mkt && meta.mkt.root ? { mr: meta.mkt.root, mn: meta.mkt.n } : {};   // root thuoc do gia thi truong cua lan chay
+  if (!roots.length || roots[roots.length - 1].root !== mk.root || (mr.mr && roots[roots.length - 1].mr !== mr.mr)) roots.push({ seq, root: mk.root, head: headHash, n: mk.n, at: now, ...mr });
   wj('ledger-roots.json', roots.slice(-500));
   if (recent) wj('ledger-recent.json', { at: now, items: recent.slice(0, 60) });
   log(`Xuat ban: ${pub.length} SP · deal tin cay ${st.deals} · tam giu ${st.hold} · hang cu ${st.used} · gia goc ao ${st.refInflated} · day gia ${st.low} · Merkle ${mk.root.slice(0, 12)}…`);

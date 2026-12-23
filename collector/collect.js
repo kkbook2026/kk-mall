@@ -350,6 +350,7 @@ const hash32 = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt
   const MKT = { n: {}, gap: [], save: [], src: {} };   // vi the gia so voi thi truong (chi ghi vao goi quan tri ma hoa)
   const VQ_MIN = QUALITY.qmin(process.env), VQS = { ok: 0, lt: 0, low: 0, switched: 0, held: 0, up: [], tier: { A: 0, B: 0, C: 0 } };   // hang that - gia re nhat da kiem chung
   const SRC_AGE_D = {}; for (const [k, v] of Object.entries(feed.stat.per || {})) if (v && Number.isFinite(v.age)) SRC_AGE_D[k] = v.age;   // tuoi datafeed tung nguon (ngay)
+  const RULER_MODE = String(process.env.MKT_RULER || 'all').toLowerCase(), RULERS = [], RST = { n: 0, below: 0, min: 0 };   // thuoc do gia thi truong (chung minh truc quan)
   if (AKEY) { const prev = ULOG.decryptFile(ENC, AKEY);
     if (prev) { prevUpdates = prev.updates || null;
       for (const sku of Object.keys(BOOK.items)) if (prev.appr && prev.appr[sku]) apprPriv[sku] = prev.appr[sku];
@@ -501,7 +502,9 @@ const hash32 = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt
       if (ptBest) { PSTAT.used++; if (lt) PSTAT.cheap++; }
       MKT.n[c] = (MKT.n[c] || 0) + 1; MKT.src[Math.min(srcs.size, 4)] = (MKT.src[Math.min(srcs.size, 4)] || 0) + 1;
       if ((c === 'struct' || c === 'single') && mMin) MKT.gap.push((kk - mMin) / mMin);
-      if (save > 0) MKT.save.push(save); }
+      if (save > 0) MKT.save.push(save);
+      if (inStock && !d.hold && fidx.origin[p.sku] && M.length >= 2) { const r = QUALITY.rulerOf(M, kk, { sellerOf: MATCH.sellerOf, brand: p.brand || d.brand || '', srcAgeD: SRC_AGE_D });
+        if (r) { RST.n++; if (r.k < r.med) RST.below++; if (r.k <= r.min) RST.min++; if (QUALITY.rulerShow(r, RULER_MODE)) RULERS.push({ sku: p.sku, r }); } } }
     { const pv = QUALITY.publicOf(SEL, mkt), okv = pv && inStock && !d.hold && fidx.origin[p.sku] && SEL.best && codeOk(SEL.best);
       if (okv) { d.vq = pv; VQS.ok++; VQS.tier[pv.t]++; if (pv.lt) VQS.lt++; } else { delete d.vq; if (inStock && fidx.origin[p.sku]) VQS.low++; } }
 
@@ -587,6 +590,16 @@ const hash32 = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt
     feed.stat.vq = { min: VQ_MIN, ok: VQS.ok, lt: VQS.lt, low: VQS.low, switched: VQS.switched, upMed, held: VQS.held, tier: VQS.tier };
     meta.vq = { min: VQ_MIN, ok: VQS.ok, lt: VQS.lt, low: VQS.low, at: now };   // cong khai: chi so dem
     console.log(`Hang that - gia re nhat da kiem chung (diem tin cay >= ${VQ_MIN}): ${VQS.ok} SP dat chuan (kenh A ${VQS.tier.A} · B ${VQS.tier.B} · C ${VQS.tier.C}) · re nhat thi truong ${VQS.lt} · con hang chua dat chuan ${VQS.low} · doi sang nguon tin cay hon ${VQS.switched} SP (trung vi +${upMed}%) · ${VQS.held} SP co offer re hon nhung do tin cay thap -> cho duyet`); }
+  /* THUOC DO GIA THI TRUONG: 100 khoi theo 2 so cuoi SKU (api/mkt/<00-99>.json) + niem phong SHA-256 tung SP + root cua lan chay */
+  { const dir = path.join(API, 'mkt'); fs.mkdirSync(dir, { recursive: true });
+    RULERS.sort((a, b) => a.sku < b.sku ? -1 : 1); const hs = [], shards = {};
+    for (const { sku, r } of RULERS) { const h = QUALITY.rulerHash(sku, now, r); hs.push(h); (shards[sku.slice(-2)] = shards[sku.slice(-2)] || {})[sku] = { k: r.k, p: r.p, n: r.n, h }; }
+    const root = RULERS.length ? QUALITY.rulerRoot(now, hs) : '';
+    for (let i = 0; i < 100; i++) { const id = String(i).padStart(2, '0'), f = path.join(dir, id + '.json');
+      if (shards[id]) fs.writeFileSync(f, JSON.stringify({ at: now, root, mode: RULER_MODE, algo: 'h = sha256("MKT|"+sku+"|"+at+"|"+k+"|"+p.map(x=>x.join(":")).join(",")) · root = sha256("MKTROOT|"+at+"|"+h noi lien theo thu tu SKU)', items: shards[id] }));
+      else if (fs.existsSync(f)) fs.unlinkSync(f); }
+    meta.mkt = { root, n: RULERS.length, at: now, mode: RULER_MODE, cmp: RST.n, below: RST.below, min: RST.min };
+    console.log(`Thuoc do gia thi truong (che do ${RULER_MODE}): ${RST.n} SP co >= 2 nguoi ban trung ma giao toan quoc · KK-MALL thap hon trung vi ${RST.below} · thap nhat ${RST.min} · cong bo ${RULERS.length} thuoc do · root ${root.slice(0, 16)}…`); }
   feed.stat.appr = apprStat; if (feed.stat.lowVal) feed.stat.lowVal.wait = lowWait;
   if (apprStat.pend || apprStat.ok || apprStat.no) console.log(`Duyet tay: ${apprStat.pend} offer cho duyet · dang ap dung ${apprStat.ok} offer da duyet · ${apprStat.no} offer da tu choi · ${apprStat.stale} can duyet lai (gia da doi)`);
   if (SELL_MIN) console.log(`Hang gia tri thap (gia nguon < ${SELL_MIN.toLocaleString('vi-VN')} d): ${lowWait} SP dang duoi nguong · da go lan nay ${(feed.stat.lowVal || {}).removed || 0}`);

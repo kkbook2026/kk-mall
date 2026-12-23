@@ -108,4 +108,18 @@ module.exports = {
   sunhouseshop: M('Sunhouse (cửa hàng)', 'https://shop.sunhouse.com.vn'),
   hoanghaphone: M('Hoàng Hà Mobile (bản đồ trang)', 'https://hoanghamobile.com'),
   cellphonesweb: M('CellphoneS (trang sản phẩm)', 'https://cellphones.com.vn'),
+  // dot 5 (23/12/2026)
+  chiaki: M('Chiaki', 'https://chiaki.vn'),
+  macone: M('MacOne', 'https://macone.vn'),
+  mac24h: M('Mac24h', 'https://mac24h.vn'),
+  fahasa: M('Fahasa', 'https://www.fahasa.com'),
+  bibomart: M('Bibo Mart', 'https://bibomart.com.vn'),
+  hasaki: M('Hasaki', 'https://hasaki.vn'),
+  hnam: M('Hnam Mobile', 'https://www.hnammobile.com'),
+  mobilecity: M('MobileCity', 'https://mobilecity.vn'),
+  viettablet: M('Viettablet', 'https://www.viettablet.com'),
+  concungweb: M('Con Cưng (trang sản phẩm)', 'https://concung.com'),
+  kidsplazaweb: M('Kids Plaza (trang sản phẩm)', 'https://www.kidsplaza.vn'),
+  mia: M('MIA.vn', 'https://mia.vn'),
+  sonystore: M('Sony Store Việt Nam', 'https://store.sony.com.vn'),
 };

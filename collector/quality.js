@@ -90,4 +90,32 @@ function publicOf(sel, mkt) {
   return { q: Math.min(100, Math.round(x.q / 5) * 5), t: x.t, f: x.fb, n: Math.min(9, (mkt && mkt.n) || 1), ...(mkt && mkt.lt ? { lt: 1 } : {}) };
 }
 
-module.exports = { FLAG, W, qmin, tierOf, matchOf, freshOf, repOf, orderable, score, pick, publicOf };
+/*
+ * THUOC DO GIA THI TRUONG (chung minh truc quan, 23/12/2026): moi NGUOI BAN cung ma model, con hang, giao toan quoc la mot diem
+ * [gia toi tay (da gom phi giao uoc tinh), hang kenh A/B/C, muc do moi 1-3]; ten nguon duoc an. Kem gia KK-MALL (da gom giao hang).
+ * Niem phong: h = sha256("MKT|" + sku + "|" + at + "|" + gia KK + "|" + diem "gia:kenh:moi" noi bang dau phay) - trinh duyet tu tinh lai de doi chieu;
+ * root = sha256("MKTROOT|" + at + "|" + cac h noi lien theo thu tu SKU) ghi vao meta.json va ledger-roots.json (lich su git cong khai).
+ * Che do hien thi MKT_RULER: all (moi SP >= 2 nguoi ban) · median (chi khi KK-MALL thap hon trung vi) · min (chi khi KK-MALL thap nhat) · off.
+ */
+const crypto = require('crypto');
+function rulerOf(offers, kk, ctx = {}) {
+  const L = o => o.landed > 0 ? o.landed : o.price, per = new Map(), sellerOf = ctx.sellerOf || (() => '');
+  for (const o of offers) { if (!o || !o.in_stock || !(L(o) > 0) || o.reg || o.pt) continue;
+    const k = sellerOf(o.source, o.url) || (o.source + '|' + (o.url || '')), c = per.get(k); if (!c || L(o) < L(c)) per.set(k, o); }
+  const p = [...per.values()].map(o => [Math.round(L(o)), tierOf(o, ctx.brand).t, freshOf(o, ctx.srcAgeD).b]).sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1));
+  if (p.length < 2 || !(kk > 0)) return null;
+  const pts = p.length > 12 ? p.slice(0, 11).concat([p[p.length - 1]]) : p;     // toi da 12 diem: 11 re nhat + dat nhat (giu bien do)
+  const xs = p.map(x => x[0]), med = xs[(xs.length - 1) >> 1];
+  return { k: Math.round(kk), p: pts, n: p.length, med, min: xs[0] };
+}
+function rulerShow(r, mode) {
+  if (!r || mode === 'off') return false;
+  if (mode === 'median') return r.k < r.med;
+  if (mode === 'min') return r.k <= r.min;
+  return true;
+}
+const rulerStr = (sku, at, r) => 'MKT|' + sku + '|' + at + '|' + r.k + '|' + r.p.map(x => x.join(':')).join(',');
+const rulerHash = (sku, at, r) => crypto.createHash('sha256').update(rulerStr(sku, at, r)).digest('hex');
+const rulerRoot = (at, hs) => crypto.createHash('sha256').update('MKTROOT|' + at + '|' + hs.join('')).digest('hex');
+
+module.exports = { FLAG, W, qmin, tierOf, matchOf, freshOf, repOf, orderable, score, pick, publicOf, rulerOf, rulerShow, rulerStr, rulerHash, rulerRoot };

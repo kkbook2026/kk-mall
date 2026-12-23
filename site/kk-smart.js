@@ -59,6 +59,43 @@ function vqPanel(p) {
   <ul><li>✓ Còn hàng tại nguồn</li><li>✓ Đặt mua online, giao tận nhà</li><li>✓ ${tier}</li><li>✓ Trùng mã model 100%${v.n > 1 ? ` · đã so sánh ${Number(v.n)} nguồn` : ''}</li><li>✓ ${fresh}${at ? ` · cập nhật ${at}` : ''}</li></ul>
   <div class="vqn">KK-MALL chấm điểm tin cậy từng nguồn (kênh bán, trùng mã, độ mới của giá, uy tín nơi bán) và chỉ lấy giá thấp nhất trong các nguồn đạt chuẩn. Giá thấp hơn từ nguồn chưa đạt chuẩn được giữ lại để kiểm tra, không dùng để báo giá.</div></div>`;
 }
+/* THUOC DO GIA THI TRUONG - chung minh truc quan (23/12/2026): moi nguoi ban cung ma model (giao toan quoc, an ten) la mot cham theo gia toi tay;
+ * moc gia KK-MALL, moc trung vi; trinh duyet TU TINH LAI ma niem phong SHA-256 cua ban doi chieu va so voi ma da cong bo (api/mkt/<2 so cuoi SKU>.json). */
+const MKT_TIER = { A: ['#059669', 'Chuỗi bán lẻ / đối tác chính hãng'], B: ['#2563EB', 'Gian hàng chính hãng / sàn bảo đảm'], C: ['#94A3B8', 'Nhà bán trên sàn'] };
+async function sha256hex(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+function mktRuler(p) {
+  if (!p || !p.sku || !canBuy(p)) return '';
+  const id = 'mkt-' + String(p.sku).replace(/[^\w-]/g, '');
+  setTimeout(() => loadRuler(p.sku, id), 0);
+  return `<div class="mktbox" id="${id}" hidden></div>`;
+}
+async function loadRuler(sku, id) {
+  const el = document.getElementById(id); if (!el) return;
+  let sh; try { sh = await api('/api/mkt/' + String(sku).slice(-2)); } catch { return; }
+  const r = sh && sh.items && sh.items[sku]; if (!r || !Array.isArray(r.p) || r.p.length < 2) return;
+  const xs = r.p.map(x => +x[0]), all = xs.concat([r.k]), lo = Math.min(...all), hi = Math.max(...all), span = Math.max(1, hi - lo);
+  const W = 600, X = v => 30 + (W - 60) * (v - lo) / span, sorted = xs.slice().sort((a, b) => a - b), med = sorted[(sorted.length - 1) >> 1], min = sorted[0];
+  const dots = r.p.map((x, i) => { const [v, t, f] = x, c = (MKT_TIER[t] || MKT_TIER.C)[0], y = 58 - (i % 3) * 7;
+    return `<circle cx="${X(v).toFixed(1)}" cy="${y}" r="6" fill="${f === 3 ? '#fff' : c}" stroke="${c}" stroke-width="2"><title>${vnd(v)} · ${(MKT_TIER[t] || MKT_TIER.C)[1]}${f === 3 ? ' · giá đọc hơn 3 ngày' : ''}</title></circle>`; }).join('');
+  const kx = X(r.k).toFixed(1), mx = X(med).toFixed(1);
+  const svg = `<svg viewBox="0 0 ${W} 96" role="img" aria-label="Thước đo giá thị trường" style="width:100%;height:auto">
+    <line x1="30" y1="72" x2="${W - 30}" y2="72" stroke="#CBD5E1" stroke-width="2"/>
+    <line x1="${mx}" y1="34" x2="${mx}" y2="78" stroke="#64748B" stroke-dasharray="4 3"/><text x="${mx}" y="92" font-size="11" text-anchor="middle" fill="#64748B">trung vị ${vnd(med)}</text>
+    ${dots}
+    <path d="M${kx} 40 l-7 -12 h14 z" fill="#E11D48"/><line x1="${kx}" y1="40" x2="${kx}" y2="78" stroke="#E11D48" stroke-width="2"/>
+    <text x="${Math.min(W - 60, Math.max(60, +kx))}" y="22" font-size="12.5" font-weight="800" text-anchor="middle" fill="#E11D48">KK-MALL ${vnd(r.k)}</text>
+    <text x="30" y="92" font-size="10.5" fill="#94A3B8">${vnd(lo)}</text><text x="${W - 30}" y="92" font-size="10.5" text-anchor="end" fill="#94A3B8">${vnd(hi)}</text></svg>`;
+  const n = r.n || r.p.length, pct = med ? Math.round(100 * (med - r.k) / med) : 0;
+  const head = r.k <= min ? `✅ Giá KK-MALL thấp nhất trong ${n} người bán cùng mã model` : r.k < med ? `📊 Thấp hơn trung vị thị trường ${pct}% · cao hơn giá thấp nhất ${vnd(r.k - min)}` : `📊 Giá KK-MALL so với ${n} người bán cùng mã model`;
+  const why = r.k > min ? '<div class="mktn">Phần chênh so với giá thấp nhất là phí dịch vụ mua hộ: đã gồm giao tận nhà, hóa đơn, kiểm tra hàng thật và hoàn tiền 100% nếu nguồn hết hàng.</div>' : '';
+  const at = sh.at ? new Date(sh.at).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+  el.innerHTML = `<div class="mkth">${head}</div>${svg}${why}
+    <div class="mktl">${Object.values(MKT_TIER).map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}<span><i style="background:#fff;border:2px solid #94A3B8"></i>Giá đọc hơn 3 ngày</span><span><i style="background:#E11D48"></i>KK-MALL</span></div>
+    <div class="mktn">Đối chiếu ${n} người bán cùng mã model, giao toàn quốc, lúc ${at}. Giá tới tay đã gồm phí giao ước tính; tên người bán được ẩn. <span class="mkts" id="${id}-s">🔒 Đang kiểm tra niêm phong…</span> · <a href="/api/mkt/${String(sku).slice(-2)}.json" target="_blank" rel="noopener">Dữ liệu gốc</a></div>`;
+  el.hidden = false;
+  try { const h = await sha256hex('MKT|' + sku + '|' + sh.at + '|' + r.k + '|' + r.p.map(x => x.join(':')).join(','));
+    const s = document.getElementById(id + '-s'); if (s) s.innerHTML = h === r.h ? `🔒 Niêm phong SHA-256 khớp <code title="${h}">${h.slice(0, 12)}…</code>` : '⚠️ Niêm phong không khớp - vui lòng báo KK-MALL'; } catch { }
+}
 const installmentOf = () => null;                            // tam bo tra gop
 
 /* ===================== 3. MENU HANH VI + MEGA MENU ===================== */

@@ -194,6 +194,7 @@
       if (path === '/api/ledger-recent') return jr(await realFetch('api/ledger-recent.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({ items: [] })));
       if (path === '/api/ledger-verify') return jr(await realFetch('api/ledger-verify.json').then(r => r.json()).catch(() => ({ ok: true })));
       let m;
+      if ((m = path.match(/^\/api\/mkt\/(\d{2})$/))) { const r = await realFetch('api/mkt/' + m[1] + '.json', { cache: 'no-cache' }); return r.ok ? jr(await r.json()) : err('Chưa có thước đo giá', 404); }   // thuoc do gia thi truong
       if ((m = path.match(/^\/api\/products\/([A-Za-z0-9-]+)$/))) {
         const d = await realFetch('api/products/' + m[1] + '.json');
         if (!d.ok) return err('Không tìm thấy sản phẩm', 404);

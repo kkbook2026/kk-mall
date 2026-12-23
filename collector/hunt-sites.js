@@ -80,4 +80,26 @@ module.exports = {
   dtgiakho: { name: 'Điện Thoại Giá Kho', color: '#455a64', base: 'https://dienthoaigiakho.vn', mode: 'map', delay: 2500, reach: 'check' },
   kccshop: { name: 'KCC Shop', color: '#455a64', base: 'https://kccshop.vn', mode: 'map', delay: 2500, reach: 'check' },
   hoanghapc: { name: 'Hoàng Hà PC', color: '#455a64', base: 'https://hoanghapc.vn', mode: 'map', delay: 2500, reach: 'check' },
+
+  /* ===== DOT 3 (23/12/2026) - do ky thuat dat (quy trinh "Source probe (manual)": robots.txt cho phep, sitemap co trang trung ma model,
+   * trang SP co gia trong du lieu chuan schema.org). Tat ca vao danh ba voi hold 1 (dang kiem dinh do khop ma). Pham vi giao hang:
+   * chi ghi 'vn' khi doc duoc chinh sach cong bo ve giao toan quoc; con lai 'check' (offer re hon chi vao tab Duyet cho quan tri). ===== */
+  locknlock: { name: 'LocknLock Việt Nam (chính hãng)', color: '#0d47a1', base: 'https://locknlock.vn', mode: 'map', delay: 2500, reach: 'vn', hold: 1 },   // dieu khoan website: giao tan noi COD, phi van chuyen thay doi theo noi giao (khong cong bo bieu phi -> luat du phong)
+  xtmobile: { name: 'XTmobile', color: '#455a64', base: 'https://www.xtmobile.vn', mode: 'map', delay: 2500, reach: 'check', hold: 1 },       // cua hang TP.HCM / Dong Nai; giao mien phi noi thanh HCM - chua doc duoc chinh sach giao toan quoc
+  duchuy: { name: 'Đức Huy Mobile', color: '#455a64', base: 'https://duchuymobile.com', mode: 'map', delay: 2500, reach: 'check', hold: 1 },  // giao trong nuoc qua GHTK/GHN nhung ban ca hang xach tay / like new -> chi quan tri duyet
+  playzone: { name: 'Playzone', color: '#455a64', base: 'https://playzone.vn', mode: 'map', delay: 2500, reach: 'check', hold: 1 },
+  binhminh: { name: 'Bình Minh Digital', color: '#455a64', base: 'https://binhminhdigital.com', mode: 'map', delay: 2500, reach: 'check', hold: 1 },
+  zshop: { name: 'Zshop', color: '#455a64', base: 'https://zshop.vn', mode: 'map', delay: 2500, reach: 'check', hold: 1 },
+  techone: { name: 'TechOne', color: '#455a64', base: 'https://www.techone.vn', mode: 'map', delay: 2500, reach: 'check', hold: 1 },
+  vienthonga: { name: 'Viễn Thông A', color: '#455a64', base: 'https://vienthonga.vn', mode: 'map', delay: 2500, reach: 'check', hold: 1 },
+  malloca: { name: 'Malloca (chính hãng)', color: '#455a64', base: 'https://malloca.com', mode: 'map', delay: 2500, reach: 'check', hold: 1 },
+  kocher: { name: 'Kocher (chính hãng)', color: '#455a64', base: 'https://kocher.vn', mode: 'map', delay: 2500, reach: 'check', hold: 1 },
+  dienquang: { name: 'Điện Quang (chính hãng)', color: '#455a64', base: 'https://dienquang.com', mode: 'map', delay: 2500, reach: 'check', hold: 1 },
+  anhkhue: { name: 'Anh Khuê Watch', color: '#455a64', base: 'https://anhkhuewatch.com.vn', mode: 'map', delay: 2500, reach: 'check', hold: 1 },
+  mega: { name: 'Mega Technology', color: '#455a64', base: 'https://mega.com.vn', mode: 'map', delay: 2500, reach: 'check', hold: 1 },
+  dienthoaivui: { name: 'Điện Thoại Vui', color: '#455a64', base: 'https://dienthoaivui.com.vn', mode: 'map', delay: 2500, reach: 'check', hold: 1 },
+  k3shop: { name: '3K Shop', color: '#455a64', base: 'https://3kshop.vn', mode: 'map', delay: 2500, reach: 'check', hold: 1 },
+  nagakawa: { name: 'Nagakawa (chính hãng)', color: '#455a64', base: 'https://nagakawa.com.vn', mode: 'map', delay: 2500, reach: 'check', hold: 1 },
+  bephoangcuong: { name: 'Bếp Hoàng Cương', color: '#455a64', base: 'https://bephoangcuong.com', mode: 'map', delay: 2500, reach: 'check', hold: 1 },
+  mykingdom: { name: 'My Kingdom', color: '#455a64', base: 'https://www.mykingdom.com.vn', mode: 'map', delay: 2500, reach: 'check', hold: 1 },
 };
