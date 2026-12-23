@@ -158,3 +158,44 @@ Không đưa: nguồn đang kiểm định, nguồn chỉ giao theo vùng, ghép
 1. Đọc chính sách giao hàng của các nguồn lớn (Viễn Thông A, Mega, Điện Thoại Vui, Sony Store) để chuyển sang `vn` - mỗi nguồn chuyển là thêm nguồn định giá công khai.
 2. Ký giá đại lý với 2 - 3 nhà phân phối ngành hàng bán chạy để có giá KK thấp nhất thật trên thước đo.
 3. Trước 01/01/2027: liên hệ AccessTrade về datafeed CellphoneS / Thế Giới Di Động / Điện Máy Xanh không cập nhật.
+
+## 7. Thực hiện đề xuất (23/12/2026, cập nhật)
+
+### 7.1 Xác minh chính sách giao hàng (đã làm, tự động áp dụng)
+
+| Nguồn | Kết quả đọc chính sách | Cấu hình mới |
+|---|---|---|
+| Sony Store Việt Nam | Giao trong lãnh thổ Việt Nam trừ Trường Sa, Hoàng Sa, Cồn Cỏ; phí không công bố | `vn`, phí dự phòng 40.000đ, cồng kềnh 80.000đ |
+| Mega Technology | Giao 63 tỉnh thành; laptop miễn phí; đơn từ 1.000.000đ miễn phí trừ bàn ghế, máy in, case, PC, màn hình, máy chiếu | `vn-small` (hàng cồng kềnh chỉ duyệt tay), dưới 1 triệu dự phòng 40.000đ |
+| Viễn Thông A | Trang chủ chỉ ghi "giao miễn phí", không có trang chính sách | Giữ `check` |
+| Điện Thoại Vui | Chuỗi sửa chữa, không công bố chính sách giao hàng | Giữ `check` |
+
+Ngay khi Sony Store, Mega qua tự kiểm định, giá của 2 nguồn này vào định giá công khai và thước đo thị trường.
+
+### 7.2 Giá đại lý nhà phân phối
+
+Thư mời DGW, Petrosetco, Synnex FPT đã soạn sẵn từ 15/11 trong mục Thư nháp Gmail. Thư nhắc lại (gửi sau 5 ngày làm việc nếu chưa phản hồi):
+
+> Tiêu đề: KK-MALL - Đề nghị hợp tác đại lý phân phối (nhắc lại)
+>
+> Kính gửi Phòng Kinh doanh Kênh,
+>
+> CÔNG TY TNHH KK-MALL (MST 0111694057) đã gửi đề nghị trở thành đại lý bán lẻ trực tuyến cho các dòng sản phẩm Quý công ty phân phối. KK-MALL hiện niêm yết khoảng 48.000 sản phẩm, cập nhật giá 3 giờ/lần, công khai lịch sử giá niêm phong SHA-256 và cam kết tuân thủ giá bán lẻ tối thiểu theo hợp đồng.
+>
+> Chúng tôi đề nghị: (1) nhận bảng giá đại lý dạng Excel hoặc Google Sheets; (2) điều khoản đặt hàng, thanh toán, giao hàng toàn quốc; (3) một buổi trao đổi trực tuyến 30 phút trong tuần tới.
+>
+> Trân trọng,
+> CÔNG TY TNHH KK-MALL - info@kk-mall.com - www.kk-mall.com
+
+### 7.3 Thư gửi AccessTrade
+
+AccessTrade không công bố email hỗ trợ trên trang công khai: gửi qua mục Hỗ trợ / tạo yêu cầu trong tài khoản Publisher.
+
+> Tiêu đề: Đề nghị kiểm tra datafeed không cập nhật - Thế Giới Di Động, Điện Máy Xanh, CellphoneS
+>
+> Kính gửi ACCESSTRADE,
+>
+> Tài khoản Publisher của CÔNG TY TNHH KK-MALL đang dùng API datafeed (v1/datafeeds). Ngày 23/12/2026, bản ghi mới nhất của thegioididong.com và dienmayxanh.com đã 52 ngày, cellphones.com.vn 35,6 ngày; file datafeed tĩnh của các nhà bán trên trả lỗi HTTP. Đề nghị ACCESSTRADE: (1) kiểm tra và khôi phục cập nhật datafeed; (2) cho biết chiến dịch nào đang được duyệt cho tài khoản chúng tôi (API danh sách chiến dịch trả về 0); (3) hướng dẫn đăng ký datafeed các nhà bán điện máy, công nghệ khác.
+>
+> Trân trọng,
+> CÔNG TY TNHH KK-MALL - info@kk-mall.com
