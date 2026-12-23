@@ -390,4 +390,27 @@ async function collectFeeds(env, hint = {}) {
   return { offers, stat, dropKeys, unclassSample: sample };
 }
 
-module.exports = { collectFeeds, feedList, parsePrice, parseAny, parseCSV, normRow, inStockOf, classify, classifyPriority, normKey, SOURCES, csvUrl, AT_CSV };
+/* ---------- THAM DO NHA BAN AccessTrade (chay tay: node collector/feeds.js probe-at dom1,dom2 ...) ----------
+ * Chi in SIEU DU LIEU: tong ban ghi datafeed qua API, tuoi ban ghi moi nhat, trang thai file datafeed tinh; danh sach chien dich da duoc duyet.
+ * Khong in ten / gia san pham. Ton trong gioi han 30 yeu cau/phut (gian cach 2,3 giay). */
+async function probeAT(doms, env = process.env, log = console.log) {
+  const key = (env.ACCESSTRADE_KEY || '').trim(); if (!key) { log('Thieu ACCESSTRADE_KEY'); return {}; }
+  const sleep = ms => new Promise(r => setTimeout(r, ms)), out = {};
+  try { const cj = await atJSON('https://api.accesstrade.vn/v1/campaigns?approval=successful&limit=100', key); const L = (cj && (cj.data || cj)) || [];
+    log(`Chien dich AccessTrade da duoc duyet: ${L.length}` + (L.length ? ' - ' + L.map(c => String(c.merchant || c.name || '').slice(0, 30)).filter(Boolean).join(', ') : '')); }
+  catch (e) { log('Khong doc duoc danh sach chien dich: ' + String(e.message || e).slice(0, 80)); }
+  for (const d of doms) { const o = out[d] = {};
+    try { const j = await atJSON(`${AT_API}?domain=${encodeURIComponent(d)}&page=1&limit=20`, key); o.total = (j && j.total) || 0;
+      const ts = ((j && j.data) || []).map(x => atTime(x.update_time)).filter(Boolean); if (ts.length) o.ageD = Math.round((Date.now() - Math.max(...ts)) / 864e5 * 10) / 10; }
+    catch (e) { o.err = String(e.message || e).slice(0, 60); }
+    try { const ac = new AbortController(), t = setTimeout(() => ac.abort(), 30000);
+      const r = await fetch(AT_CSV + d + '.csv', { method: 'HEAD', redirect: 'follow', signal: ac.signal }); clearTimeout(t);
+      o.csv = r.status; o.csvMB = Math.round((+r.headers.get('content-length') || 0) / 1e5) / 10; const lm = Date.parse(r.headers.get('last-modified') || ''); if (lm) o.csvAgeD = Math.round((Date.now() - lm) / 864e5 * 10) / 10; }
+    catch (e) { o.csv = 'loi'; }
+    log(`${d.padEnd(28)} API tong ${o.total != null ? o.total : '-'}${o.ageD != null ? ` (ban ghi moi nhat ${o.ageD} ngay)` : ''}${o.err ? ' LOI ' + o.err : ''} · file tinh HTTP ${o.csv}${o.csvMB ? ' ' + o.csvMB + ' MB' : ''}${o.csvAgeD != null ? ` (sua ${o.csvAgeD} ngay truoc)` : ''}`);
+    await sleep(2300); }
+  return out;
+}
+if (require.main === module && process.argv[2] === 'probe-at') probeAT(String(process.argv[3] || '').split(/[\s,;]+/).filter(Boolean)).then(() => process.exit(0), e => { console.error(e); process.exit(1); });
+
+module.exports = { probeAT, collectFeeds, feedList, parsePrice, parseAny, parseCSV, normRow, inStockOf, classify, classifyPriority, normKey, SOURCES, csvUrl, AT_CSV };

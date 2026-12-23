@@ -44,4 +44,45 @@ module.exports = {
   hnam: M('Hnam Mobile', 'https://www.hnammobile.com'),                   // robots.txt 522
   mobilecity: M('MobileCity', 'https://mobilecity.vn'),                   // sitemap 403
   duyanh: M('Đồng Hồ Duy Anh', 'https://donghoduyanh.com'),               // robots.txt 403
+  /* DOT 3 (23/12/2026) - ung vien moi: chuoi / cua hang ban le chinh hang co website ban online, giao toan quoc theo cong bo. Do ky thuat bang
+   * quy trinh "Source probe (manual)"; dat ky thuat + doc duoc chinh sach giao hang moi chuyen sang hunt-sites.js. */
+  // dien thoai - may tinh bang
+  vienthonga: M('Viễn Thông A', 'https://vienthonga.vn'),
+  xtmobile: M('XTmobile', 'https://www.xtmobile.vn'),
+  tabletplaza: M('Tablet Plaza', 'https://tabletplaza.vn'),
+  oneway: M('Oneway Mobile', 'https://onewaymobile.vn'),
+  duchuy: M('Đức Huy Mobile', 'https://duchuymobile.com'),
+  techone: M('TechOne', 'https://www.techone.vn'),
+  thanhtrung: M('Thành Trung Mobile', 'https://thanhtrungmobile.vn'),
+  dienthoaihay: M('Điện Thoại Hay', 'https://dienthoaihay.vn'),
+  // may tinh - linh kien - gaming
+  cdc: M('Máy tính CDC', 'https://cdc.vn'),
+  nguyenvu: M('Nguyễn Vũ Store', 'https://nguyenvu.store'),
+  bencomputer: M('BEN Computer', 'https://bencomputer.vn'),
+  playzone: M('Playzone', 'https://playzone.vn'),
+  dinhvang: M('Đỉnh Vàng Computer', 'https://dinhvangcomputer.vn'),
+  pcmarket: M('PCMarket', 'https://pcmarket.vn'),
+  khanhtran: M('Laptop Khánh Trần', 'https://laptopkhanhtran.vn'),
+  lapvip: M('LapVip', 'https://lapvip.vn'),
+  // may anh - am thanh
+  binhminh: M('Bình Minh Digital', 'https://binhminhdigital.com'),
+  zshop: M('Zshop', 'https://zshop.vn'),
+  vjshop: M('VJShop', 'https://vjshop.vn'),
+  // gia dung - thiet bi bep - chieu sang (cua hang chinh hang / nha phan phoi)
+  hafele: M('Häfele Việt Nam', 'https://www.hafele.com.vn'),
+  malloca: M('Malloca (chính hãng)', 'https://malloca.com'),
+  electrolux: M('Electrolux Việt Nam (chính hãng)', 'https://www.electrolux.vn'),
+  philips: M('Philips Việt Nam (chính hãng)', 'https://www.philips.com.vn'),
+  rangdong: M('Rạng Đông (chính hãng)', 'https://rangdongstore.vn'),
+  dienquang: M('Điện Quang (chính hãng)', 'https://dienquang.com'),
+  kocher: M('Kocher (chính hãng)', 'https://kocher.vn'),
+  canzy: M('Canzy (chính hãng)', 'https://canzy.vn'),
+  junger: M('Junger (chính hãng)', 'https://junger.vn'),
+  eurosun: M('Eurosun (chính hãng)', 'https://eurosun.com.vn'),
+  chefs: M('Chefs (chính hãng)', 'https://chefs.vn'),
+  locknlock: M('LocknLock Việt Nam (chính hãng)', 'https://locknlock.vn'),
+  // dong ho - the thao
+  curnon: M('Curnon (chính hãng)', 'https://curnonwatch.com'),
+  luxshopping: M('Lux Shopping', 'https://luxshopping.vn'),
+  vnb: M('ShopVNB', 'https://shopvnb.com'),
 };

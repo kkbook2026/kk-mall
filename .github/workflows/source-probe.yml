@@ -1,0 +1,51 @@
+# THAM DO NGUON HANG MOI (chay tay) - khong thu thap, chi in SIEU DU LIEU tong hop (khong ten / gia san pham):
+#   at    : ten mien nha ban AccessTrade (cach nhau dau phay) -> tong ban ghi datafeed, tuoi ban ghi, file datafeed tinh, chien dich da duyet
+#   sites : ma website trong collector/hunt-candidates.js / hunt-sites.js (hoac "all") -> robots.txt, sitemap, so trang trung ma, du lieu schema.org
+# Tach rieng khoi "Price hunt" (chay lien tuc) de khong phai cho vong san gia.
+name: Source probe (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      at:
+        description: 'Ten mien AccessTrade, cach nhau dau phay (de trong = bo qua)'
+        required: false
+        default: ''
+      sites:
+        description: 'Ma website can do ky thuat, cach nhau dau phay, hoac "all" (de trong = bo qua)'
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: source-probe
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            collector
+            site/api/catalog-full.json
+            site/api/catalog-pack.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Nha ban AccessTrade (datafeed)
+        if: inputs.at != ''
+        env:
+          ACCESSTRADE_KEY: ${{ secrets.ACCESSTRADE_KEY }}
+          AT: ${{ inputs.at }}
+        run: node collector/feeds.js probe-at "$AT"
+      - name: Website ban le (do ky thuat)
+        if: inputs.sites != ''
+        env:
+          SITES: ${{ inputs.sites }}
+          HUNT_PROBE_MIN: '10'
+        run: |
+          [ "$SITES" = "all" ] && SITES=""
+          node collector/hunt.js probe "$SITES"
