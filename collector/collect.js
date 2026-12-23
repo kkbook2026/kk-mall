@@ -613,7 +613,7 @@ const hash32 = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt
       if (shards[id]) fs.writeFileSync(f, JSON.stringify({ at: now, root, mode: RULER_MODE, algo: 'h = sha256("MKT|"+sku+"|"+at+"|"+k+"|"+p.map(x=>x.join(":")).join(",")) · root = sha256("MKTROOT|"+at+"|"+h noi lien theo thu tu SKU)', items: shards[id] }));
       else if (fs.existsSync(f)) fs.unlinkSync(f); }
     meta.mkt = { root, n: RULERS.length, at: now, mode: RULER_MODE, cmp: RST.n, below: RST.below, min: RST.min };
-    console.log(`Thuoc do gia thi truong (che do ${RULER_MODE}): ${RST.n} SP co >= 2 nguoi ban trung ma giao toan quoc · KK-MALL thap hon trung vi ${RST.below} · thap nhat ${RST.min} · cong bo ${RULERS.length} thuoc do · root ${root.slice(0, 16)}…`); }
+    console.log(`Thuoc do gia thi truong (che do ${RULER_MODE}): ${RST.n} SP co >= 2 nguoi ban trung ma dang ban online · KK-MALL thap hon trung vi ${RST.below} · thap nhat ${RST.min} · cong bo ${RULERS.length} thuoc do · root ${root.slice(0, 16)}…`); }
   feed.stat.appr = apprStat; if (feed.stat.lowVal) feed.stat.lowVal.wait = lowWait;
   if (apprStat.pend || apprStat.ok || apprStat.no) console.log(`Duyet tay: ${apprStat.pend} offer cho duyet · dang ap dung ${apprStat.ok} offer da duyet · ${apprStat.no} offer da tu choi · ${apprStat.stale} can duyet lai (gia da doi)`);
   if (SELL_MIN) console.log(`Hang gia tri thap (gia nguon < ${SELL_MIN.toLocaleString('vi-VN')} d): ${lowWait} SP dang duoi nguong · da go lan nay ${(feed.stat.lowVal || {}).removed || 0}`);
